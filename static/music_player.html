@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HealMe — Relaxing music</title>
+  <link rel="preconnect" href="https://www.youtube.com" />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #e8f1fb;
+      --bg-deep: #dceaf8;
+      --bg-wash: #f8fbff;
+      --surface: rgba(255, 255, 255, 0.94);
+      --border: #c5d6eb;
+      --text: #1e3a5f;
+      --muted: #5a6f85;
+      --accent: #2563eb;
+      --accent-dim: #1d4ed8;
+      --accent-blue: #60a5fa;
+      --accent-blue-deep: #3b82f6;
+      --radius: 14px;
+      --font: system-ui, "Segoe UI", Roboto, sans-serif;
+      --shadow: 0 8px 28px rgba(30, 64, 120, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font);
+      background:
+        radial-gradient(ellipse 900px 520px at 10% -5%, rgba(255, 255, 255, 0.65), transparent 55%),
+        radial-gradient(ellipse 650px 420px at 95% 100%, rgba(96, 165, 250, 0.14), transparent 48%),
+        linear-gradient(165deg, var(--bg-deep) 0%, var(--bg) 45%, var(--bg-wash) 100%);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+    }
+    header {
+      margin-bottom: 1.75rem;
+    }
+    header h1 {
+      font-size: 1.42rem;
+      font-weight: 620;
+      margin: 0 0 0.4rem;
+      letter-spacing: 0.02em;
+      color: #0f2744;
+    }
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      max-width: 52rem;
+      line-height: 1.55;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.35rem;
+      margin-bottom: 1.1rem;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+    .panel h2 {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #64748b;
+      margin: 0 0 1rem;
+      font-weight: 650;
+    }
+    .grid {
+      display: grid;
+      gap: 1rem;
+    }
+    @media (min-width: 560px) {
+      .grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+    select, button {
+      font: inherit;
+      width: 100%;
+    }
+    select {
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.55rem 0.65rem;
+    }
+    select:focus {
+      outline: none;
+      border-color: #93c5fd;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-top: 0.25rem;
+    }
+    .actions button { width: auto; }
+    button.primary {
+      background: linear-gradient(155deg, #3b82f6, var(--accent) 45%, var(--accent-dim));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0.65rem 1.2rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: auto;
+      min-width: 160px;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.28);
+    }
+    button.primary:hover {
+      filter: brightness(1.03);
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);
+    }
+    button.primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    button.ghost {
+      background: #ffffff;
+      color: #1e3a5f;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.55rem 0.9rem;
+      cursor: pointer;
+      width: auto;
+    }
+    button.ghost:hover {
+      background: #f8fafc;
+      border-color: #93c5fd;
+      color: var(--text);
+    }
+    .player-shell {
+      position: relative;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: linear-gradient(180deg, #1e293b, #0f172a);
+      border: 1px solid #93c5fd;
+      aspect-ratio: 16 / 9;
+      max-height: 52vh;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .player-shell iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .player-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      font-size: 0.95rem;
+      text-align: center;
+      padding: 1rem;
+    }
+    .tracks {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .tracks li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.85rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .tracks li:last-child { border-bottom: 0; }
+    .muted { color: var(--muted); font-size: 0.84rem; }
+    .track-meta { flex: 1; min-width: 0; }
+    .track-meta strong {
+      display: block;
+      font-size: 0.95rem;
+      margin-bottom: 0.2rem;
+    }
+    .track-meta span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .track-meta code {
+      font-size: 0.72rem;
+      color: #1d4ed8;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 0.15rem 0.4rem;
+      border-radius: 6px;
+    }
+    .track-links {
+      margin-top: 0.45rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 0.75rem;
+      font-size: 0.78rem;
+    }
+    .track-links a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .track-links a:hover { color: var(--accent-dim); text-decoration: underline; }
+    button.play-sm {
+      flex-shrink: 0;
+      background: #ffffff;
+      color: var(--accent);
+      border: 1px solid #93c5fd;
+      border-radius: 10px;
+      padding: 0.45rem 0.85rem;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+      width: auto;
+    }
+    button.play-sm:hover { background: #eff6ff; border-color: var(--accent); }
+    button.play-sm.active {
+      background: linear-gradient(155deg, #3b82f6, var(--accent));
+      color: #fff;
+      border-color: var(--accent-dim);
+    }
+    .err {
+      background: #faf4f3;
+      border: 1px solid #e8cfcf;
+      color: #7a4545;
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      font-size: 0.88rem;
+      margin-top: 0.75rem;
+      display: none;
+    }
+    .err.show { display: block; }
+    footer {
+      margin-top: 2rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    footer code {
+      font-size: 0.76rem;
+      color: #1e40af;
+      background: #eff6ff;
+      padding: 0.12rem 0.35rem;
+      border-radius: 5px;
+      border: 1px solid #bfdbfe;
+    }
+    footer a {
+      color: var(--accent);
+      font-weight: 500;
+      text-decoration: none;
+    }
+    footer a:hover { text-decoration: underline; color: var(--accent-blue-deep); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Relaxing music</h1>
+      <p>Pick how you feel and get a short playlist. Videos play here, or open the same track in YouTube or YouTube Music in a new tab.</p>
+    </header>
+
+    <section class="panel">
+      <h2>Your mood</h2>
+      <div class="grid cols-3">
+        <div>
+          <label for="mood">Overall mood</label>
+          <select id="mood"></select>
+        </div>
+        <div>
+          <label for="primary">Main feeling</label>
+          <select id="primary"></select>
+        </div>
+        <div>
+          <label for="outcome">What you want</label>
+          <select id="outcome"></select>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary" id="btnLoad">Get playlist</button>
+        <button type="button" class="ghost" id="btnOpenYt">Open in YouTube</button>
+        <button type="button" class="ghost" id="btnOpenYtMusic">Open in YouTube Music</button>
+      </div>
+      <div class="err" id="err"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Listen here</h2>
+      <div class="player-shell" id="shell">
+        <div class="player-placeholder" id="ph">Tap a track below, or press Get playlist to start.</div>
+        <iframe
+          id="yt"
+          title="Music video player"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin"
+          style="display: none;"
+        ></iframe>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Suggested tracks</h2>
+      <ul class="tracks" id="tracks"></ul>
+    </section>
+
+    <footer>
+      <a href="/app">Back to Calm Companion</a>
+      · <a href="/docs">Technical API docs</a>
+    </footer>
+  </div>
+
+  <script>
+    const moodEl = document.getElementById("mood");
+    const primaryEl = document.getElementById("primary");
+    const outcomeEl = document.getElementById("outcome");
+    const tracksEl = document.getElementById("tracks");
+    const errEl = document.getElementById("err");
+    const iframe = document.getElementById("yt");
+    const ph = document.getElementById("ph");
+    const btnLoad = document.getElementById("btnLoad");
+    const btnOpenYt = document.getElementById("btnOpenYt");
+    const btnOpenYtMusic = document.getElementById("btnOpenYtMusic");
+
+    let lastTracks = [];
+    let currentId = null;
+
+    function watchUrlForId(yid) {
+      return "https://www.youtube.com/watch?v=" + encodeURIComponent(yid);
+    }
+    function musicUrlForId(yid) {
+      return "https://music.youtube.com/watch?v=" + encodeURIComponent(yid);
+    }
+
+    function fillSelect(el, items, fallback) {
+      el.innerHTML = "";
+      const set = [...new Set(items)].filter(Boolean).sort((a, b) => a.localeCompare(b));
+      const list = set.length ? set : fallback;
+      for (const v of list) {
+        const o = document.createElement("option");
+        o.value = v;
+        o.textContent = v;
+        el.appendChild(o);
+      }
+    }
+
+    function showErr(msg) {
+      errEl.textContent = msg;
+      errEl.classList.add("show");
+    }
+    function hideErr() {
+      errEl.classList.remove("show");
+    }
+
+    async function loadGenres() {
+      try {
+        const r = await fetch("/music/genres");
+        if (!r.ok) throw new Error("Could not load /music/genres");
+        const data = await r.json();
+        fillSelect(moodEl, data.moods, ["calm", "sad", "anxious"]);
+        fillSelect(primaryEl, data.primaries, ["fear", "sadness", "stress"]);
+        fillSelect(outcomeEl, data.outcomes, ["calm", "energy", "focus"]);
+        moodEl.value = "sad";
+        primaryEl.value = "sadness";
+        outcomeEl.value = "calm";
+      } catch (e) {
+        showErr(e.message || "Failed to load genres.");
+        fillSelect(moodEl, ["sad"], ["sad"]);
+        fillSelect(primaryEl, ["sadness"], ["sadness"]);
+        fillSelect(outcomeEl, ["calm"], ["calm"]);
+      }
+    }
+
+    function setPlaying(youtubeId) {
+      currentId = youtubeId;
+      const url = "https://www.youtube.com/embed/" + encodeURIComponent(youtubeId)
+        + "?autoplay=1&rel=0&modestbranding=1";
+      iframe.src = url;
+      iframe.style.display = "block";
+      ph.style.display = "none";
+
+      tracksEl.querySelectorAll("button.play-sm").forEach((b) => {
+        b.classList.toggle("active", b.dataset.yid === youtubeId);
+      });
+    }
+
+    function renderTracks(tracks) {
+      lastTracks = tracks;
+      tracksEl.innerHTML = "";
+      if (!tracks.length) {
+        tracksEl.innerHTML = "<li><span class=\"muted\">No tracks found. Try another mood or outcome.</span></li>";
+        return;
+      }
+      tracks.forEach((t, i) => {
+        const li = document.createElement("li");
+        li.innerHTML =
+          "<div class=\"track-meta\">" +
+          "<strong></strong><span></span><div style=\"margin-top:0.35rem\"><code></code></div></div>";
+        const strong = li.querySelector("strong");
+        const span = li.querySelector("span");
+        const code = li.querySelector("code");
+        strong.textContent = (i + 1) + ". " + (t.title || "Track");
+        span.textContent = t.note || "Curated pick";
+        code.textContent = t.youtube_id;
+        const wUrl = t.youtube_watch_url || watchUrlForId(t.youtube_id);
+        const mUrl = t.youtube_music_url || musicUrlForId(t.youtube_id);
+        const links = document.createElement("div");
+        links.className = "track-links";
+        links.innerHTML =
+          "<a href=\"" + wUrl + "\" target=\"_blank\" rel=\"noopener noreferrer\">Open in YouTube</a>" +
+          "<span class=\"muted\">·</span>" +
+          "<a href=\"" + mUrl + "\" target=\"_blank\" rel=\"noopener noreferrer\">Open in YouTube Music</a>";
+        li.querySelector(".track-meta").appendChild(links);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "play-sm";
+        btn.textContent = "Play here";
+        btn.dataset.yid = t.youtube_id;
+        btn.addEventListener("click", () => setPlaying(t.youtube_id));
+        li.appendChild(btn);
+        tracksEl.appendChild(li);
+      });
+    }
+
+    btnLoad.addEventListener("click", async () => {
+      hideErr();
+      btnLoad.disabled = true;
+      try {
+        const body = {
+          mood: moodEl.value,
+          primary: primaryEl.value,
+          desired_outcome: outcomeEl.value,
+        };
+        const r = await fetch("/music/recommend", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        if (!r.ok) {
+          const t = await r.text();
+          throw new Error(t || "Recommend failed");
+        }
+        const data = await r.json();
+        renderTracks(data.tracks || []);
+        if (data.tracks && data.tracks[0]) setPlaying(data.tracks[0].youtube_id);
+      } catch (e) {
+        showErr(e.message || "Request failed.");
+      } finally {
+        btnLoad.disabled = false;
+      }
+    });
+
+    btnOpenYt.addEventListener("click", () => {
+      if (!currentId) {
+        showErr("Play a track first, or press Get playlist.");
+        return;
+      }
+      hideErr();
+      window.open(watchUrlForId(currentId), "_blank", "noopener,noreferrer");
+    });
+
+    btnOpenYtMusic.addEventListener("click", () => {
+      if (!currentId) {
+        showErr("Play a track first, or press Get playlist.");
+        return;
+      }
+      hideErr();
+      window.open(musicUrlForId(currentId), "_blank", "noopener,noreferrer");
+    });
+
+    loadGenres().then(() => btnLoad.click());
+  </script>
+</body>
+</html>

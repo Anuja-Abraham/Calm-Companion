@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+pymysql
+python-dotenv
+google-generativeai
+passlib
+PyJWT
+email-validator
+alembic
+pytest
+httpx
+redis
