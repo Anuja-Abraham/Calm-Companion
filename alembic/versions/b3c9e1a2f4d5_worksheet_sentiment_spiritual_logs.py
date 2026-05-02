@@ -10,6 +10,7 @@ from typing import Sequence, Union
 
 from alembic import op
 import sqlalchemy as sa
+from sqlalchemy import inspect
 
 
 revision: str = "b3c9e1a2f4d5"
@@ -19,9 +20,16 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    op.add_column("worksheet_submissions", sa.Column("polarity", sa.Float(), nullable=True))
-    op.add_column("worksheet_submissions", sa.Column("primary_emotion", sa.String(length=64), nullable=True))
-    op.add_column("worksheet_submissions", sa.Column("emotions", sa.JSON(), nullable=True))
+    bind = op.get_bind()
+    insp = inspect(bind)
+    if "worksheet_submissions" in insp.get_table_names():
+        cols = {c["name"] for c in insp.get_columns("worksheet_submissions")}
+        if "polarity" not in cols:
+            op.add_column("worksheet_submissions", sa.Column("polarity", sa.Float(), nullable=True))
+        if "primary_emotion" not in cols:
+            op.add_column("worksheet_submissions", sa.Column("primary_emotion", sa.String(length=64), nullable=True))
+        if "emotions" not in cols:
+            op.add_column("worksheet_submissions", sa.Column("emotions", sa.JSON(), nullable=True))
 
     op.create_table(
         "spiritual_chat_logs",
@@ -44,6 +52,13 @@ def downgrade() -> None:
     op.drop_index(op.f("ix_spiritual_chat_logs_theme"), table_name="spiritual_chat_logs")
     op.drop_index(op.f("ix_spiritual_chat_logs_user_id"), table_name="spiritual_chat_logs")
     op.drop_table("spiritual_chat_logs")
-    op.drop_column("worksheet_submissions", "emotions")
-    op.drop_column("worksheet_submissions", "primary_emotion")
-    op.drop_column("worksheet_submissions", "polarity")
+    bind = op.get_bind()
+    insp = inspect(bind)
+    if "worksheet_submissions" in insp.get_table_names():
+        cols = {c["name"] for c in insp.get_columns("worksheet_submissions")}
+        if "emotions" in cols:
+            op.drop_column("worksheet_submissions", "emotions")
+        if "primary_emotion" in cols:
+            op.drop_column("worksheet_submissions", "primary_emotion")
+        if "polarity" in cols:
+            op.drop_column("worksheet_submissions", "polarity")

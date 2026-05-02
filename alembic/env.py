@@ -1,4 +1,4 @@
-"""Alembic environment: uses app models and DATABASE_URL from .env."""
+"""Alembic environment: uses calm_companion models and DATABASE_URL from .env."""
 
 from __future__ import annotations
 
@@ -12,10 +12,10 @@ from sqlalchemy import create_engine, pool
 # Project root on sys.path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.core.config import DATABASE_URL  # noqa: E402
-from app.db.database import Base  # noqa: E402
-from app.models import JournalEntry, User, WorksheetSubmission, WorksheetTemplate  # noqa: E402, F401
-from app.spiritual.db_models import SpiritualVerse  # noqa: E402, F401
+from calm_companion.core.config import DATABASE_URL  # noqa: E402
+from calm_companion.db.database import Base  # noqa: E402
+from calm_companion.models import JournalEntry, User  # noqa: E402, F401
+from calm_companion.spiritual.db_models import SpiritualVerse  # noqa: E402, F401
 
 config = context.config
 

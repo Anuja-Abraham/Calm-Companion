@@ -1,6 +1,6 @@
-# HealMe backend
+# Calm Companion backend
 
-FastAPI service for mental-health workflows: authentication (JWT), chat (Gemini), rule-based sentiment, background-only crisis keyword screening (logged, not exposed in API), journals with analytics, worksheets (templates + submissions), music suggestions, and optional multi-faith spiritual chat.
+FastAPI service for mental-health workflows: authentication (JWT), chat (Gemini), rule-based sentiment, background-only crisis keyword screening (logged, not exposed in API), journals with analytics, music suggestions, and optional multi-faith spiritual chat.
 
 ## Requirements
 
@@ -22,7 +22,7 @@ Edit `.env`: set `GEMINI_API_KEY`, a strong `JWT_SECRET`, and `DATABASE_URL` (My
 ## Run
 
 ```bash
-uvicorn app.main:app --reload
+uvicorn calm_companion.main:app --reload
 ```
 
 - API docs: http://127.0.0.1:8000/docs  
@@ -53,18 +53,14 @@ Tests use a separate SQLite file under `tests/`, disable in-process rate limitin
 ## CORS and rate limiting
 
 - **`ALLOW_ORIGINS`:** comma-separated list (e.g. `http://127.0.0.1:5500,http://localhost:3000`). Default in code is `*` if unset (dev only). Tighten for production.
-- **`RATE_LIMIT_ENABLED`:** default `true`. Per-IP limits apply to auth, sentiment, spiritual chat, music recommend, journal create, chat, and worksheet AI. Set to `false` to disable (e.g. local load testing).
-
-## First-time worksheet templates
-
-After registering a user, call `POST /worksheets/seed` with a `Authorization: Bearer <token>` header to insert default CBT / gratitude / breathing templates (or create your own via `POST /worksheets/templates`).
+- **`RATE_LIMIT_ENABLED`:** default `true`. Per-IP limits apply to auth, sentiment, spiritual chat, music recommend, journal create, and chat. Set to `false` to disable (e.g. local load testing).
 
 ## Auth usage
 
 1. `POST /auth/register` or `POST /auth/login` → `access_token`  
-2. Send `Authorization: Bearer <access_token>` on protected routes: `POST /chat`, journal, worksheet mutations, `POST /worksheets/seed`.  
+2. Send `Authorization: Bearer <access_token>` on protected routes such as `POST /chat` and journal endpoints.
 
-`POST /sentiment` and `GET /worksheets/templates` are public unless you change the code.
+`POST /sentiment` is public unless you change the code.
 
 ## Stack
 

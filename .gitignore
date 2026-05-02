@@ -1,4 +1,5 @@
 .env
+calm_companion.db
 healme.db
 __pycache__/
 *.py[cod]

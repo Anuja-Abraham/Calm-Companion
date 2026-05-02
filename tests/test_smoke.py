@@ -41,7 +41,7 @@ def test_spiritual_chat_includes_sentiment(client):
     assert "polarity" in body and "primary_emotion" in body and "emotions" in body
 
 
-def test_wellness_profile_worksheet_suggestions_and_music_profile(client):
+def test_wellness_profile_and_music_profile(client):
     reg = client.post(
         "/auth/register",
         json={"name": "Wellness User", "email": "wellness_user@example.com", "password": "pytest-pass-12"},
@@ -59,16 +59,62 @@ def test_wellness_profile_worksheet_suggestions_and_music_profile(client):
     assert prof.status_code == 200
     assert len(prof.json()["sources"]) >= 1
 
-    client.post("/worksheets/seed", headers=h)
-    sug = client.get("/worksheets/suggestions", headers=h)
-    assert sug.status_code == 200
-    data = sug.json()
-    assert isinstance(data, list) and len(data) >= 1
-    assert all("slug" in x and "reason" in x for x in data)
-
     music = client.post("/music/recommend/from-profile", headers=h, json={})
     assert music.status_code == 200
     assert music.json().get("tracks")
+
+
+def test_spiritual_lectio_returns_words(client):
+    r = client.post("/spiritual/lectio", json={"theme": "hope", "source": "bible"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["reference"]
+    assert body["full_text"]
+    assert len(body["words"]) >= 3
+    assert body["source"] == "bible"
+
+
+def test_music_recommend_with_silence_slots(client):
+    r = client.post(
+        "/music/recommend",
+        json={
+            "mood": "sad",
+            "primary": "sadness",
+            "desired_outcome": "calm",
+            "include_silence_slots": True,
+            "silence_slot_seconds": 60,
+        },
+    )
+    assert r.status_code == 200
+    tracks = r.json()["tracks"]
+    kinds = [t.get("kind", "youtube") for t in tracks]
+    assert "silence" in kinds
+
+
+def test_auth_data_summary_and_delete_account(client):
+    reg = client.post(
+        "/auth/register",
+        json={"name": "Delete Me", "email": "delete_me_user@example.com", "password": "secret-pass-99"},
+    )
+    assert reg.status_code == 200
+    token = reg.json()["access_token"]
+    h = {"Authorization": f"Bearer {token}"}
+
+    client.post("/journal", headers=h, json={"text": "Short entry for delete test."})
+    ds = client.get("/auth/data-summary", headers=h)
+    assert ds.status_code == 200
+    body = ds.json()
+    assert body["journal_entries"] >= 1
+    assert body["user_id"]
+
+    bad = client.request("DELETE", "/auth/account", headers=h, json={"password": "wrong"})
+    assert bad.status_code == 401
+
+    ok = client.request("DELETE", "/auth/account", headers=h, json={"password": "secret-pass-99"})
+    assert ok.status_code == 204
+
+    me = client.get("/auth/me", headers=h)
+    assert me.status_code == 401
 
 
 def test_insights_endpoint(client):
